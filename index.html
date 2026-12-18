@@ -38,6 +38,10 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 .comments{border-top:1px solid #444;margin-top:25px;padding-top:15px}
 .comment{background:#292929;padding:12px;margin:10px 0;border-radius:7px;line-height:1.8}
 .note{color:#ffc66d;font-size:13px;line-height:2}
+.season-box{background:#292929;padding:12px;margin:15px 0;border-radius:8px}
+.season-title{font-size:17px;color:#ffc66d}
+.episode-btn{background:#444;color:white;border:1px solid #666;border-radius:6px;padding:10px;margin:5px;cursor:pointer}
+.episode-btn.active{background:#e50914;border-color:#e50914}
 @media(min-width:700px){
 .movies{grid-template-columns:repeat(5,minmax(0,1fr))}
 .poster{height:230px}
@@ -45,6 +49,7 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">RAJABZADAH MOVIE</div>
 <nav>
@@ -53,18 +58,26 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 <a href="#series">سریال‌ها</a>
 </nav>
 </header>
+
 <section class="hero">
 <p>به دنیای سرگرمی خوش آمدید</p>
 <h1>RAJABZADAH MOVIE</h1>
 <p>تماشای فلم‌ها و سریال‌های مورد علاقه‌تان در یک مکان</p>
 <button class="btn" onclick="document.getElementById('movies').scrollIntoView()">مشاهده فلم‌ها</button>
 </section>
+
 <input id="search" class="search" placeholder="نام فلم یا سریال را جستجو کنید...">
+
 <h2 id="movies">🎬 فلم‌ها</h2>
-<div id="movieList" class="movies"><div class="status">در حال دریافت فلم‌ها...</div></div>
+<div id="movieList" class="movies">
+<div class="status">در حال دریافت فلم‌ها...</div>
+</div>
+
 <h2 id="series">📺 سریال‌ها</h2>
-<div id="seriesList" class="movies"><div class="status">در حال دریافت سریال‌ها...</div></div>
-<div id="message" class="status"></div>
+<div id="seriesList" class="movies">
+<div class="status">در حال دریافت سریال‌ها...</div>
+</div>
+
 <div id="detailModal" class="modal">
 <div class="modal-content">
 <button class="close" onclick="closeDetails()">بستن ✕</button>
@@ -72,16 +85,18 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 <div id="detailContent"></div>
 </div>
 </div>
+
 <footer>
 <strong>RAJABZADAH MOVIE © 2026</strong>
 <p>دنیای فلم و سریال، همیشه همراه شما</p>
 </footer>
+
 <script>
 let allMovies=[];
 let allSeries=[];
 
 function safe(value){
-return String(value ?? "").replace(/[&<>"']/g,c=>({
+return String(value??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 }
@@ -89,23 +104,31 @@ return String(value ?? "").replace(/[&<>"']/g,c=>({
 function makeCard(item,type){
 const card=document.createElement("div");
 card.className="movie";
+
 const poster=document.createElement("div");
 poster.className="poster";
-const imageUrl=item.poster_url||item.poster||item.image_url||"";
+const imageUrl=item.poster_url||"";
+
 if(imageUrl){
 const img=document.createElement("img");
 img.src=imageUrl;
-img.alt=item.title||item.name||"";
+img.alt=item.title||"";
 img.onerror=()=>{poster.textContent="🎬";};
 poster.appendChild(img);
-}else{poster.textContent=type==="movie"?"🎬":"📺";}
+}else{
+poster.textContent=type==="movie"?"🎬":"📺";
+}
+
 const title=document.createElement("h3");
-title.textContent=item.title||item.name||"بدون عنوان";
+title.textContent=item.title||"بدون عنوان";
+
 const desc=document.createElement("p");
 desc.textContent=item.description||"بدون توضیحات";
+
 const button=document.createElement("button");
 button.textContent="مشاهده جزئیات";
 button.onclick=()=>showDetails(item,type);
+
 card.append(poster,title,desc,button);
 return card;
 }
@@ -114,9 +137,17 @@ function renderMovies(){
 const container=document.getElementById("movieList");
 const q=document.getElementById("search").value.trim().toLowerCase();
 container.replaceChildren();
-const filtered=allMovies.filter(m=>
+
+/* سریال‌هایی که در جدول سریال‌ها ثبت شده‌اند
+از بخش فلم‌ها پنهان می‌شوند. */
+const filtered=allMovies.filter(m=>{
+const isSeries=allSeries.some(s=>s.slug===m.slug);
+return !isSeries&&(
 (m.title||"").toLowerCase().includes(q)||
-(m.description||"").toLowerCase().includes(q));
+(m.description||"").toLowerCase().includes(q)
+);
+});
+
 if(!filtered.length){
 container.innerHTML='<div class="status">فلمی پیدا نشد.</div>';
 return;
@@ -128,9 +159,12 @@ function renderSeries(){
 const container=document.getElementById("seriesList");
 const q=document.getElementById("search").value.trim().toLowerCase();
 container.replaceChildren();
+
 const filtered=allSeries.filter(s=>
-(s.title||s.name||"").toLowerCase().includes(q)||
-(s.description||"").toLowerCase().includes(q));
+(s.title||"").toLowerCase().includes(q)||
+(s.description||"").toLowerCase().includes(q)
+);
+
 if(!filtered.length){
 container.innerHTML='<div class="status">سریالی پیدا نشد.</div>';
 return;
@@ -142,7 +176,7 @@ async function loadMovies(){
 try{
 const response=await fetch("/api/movies");
 const data=await response.json();
-if(!response.ok||!data.success) throw new Error();
+if(!response.ok||!data.success)throw new Error();
 allMovies=data.movies||[];
 renderMovies();
 }catch(e){
@@ -155,8 +189,9 @@ async function loadSeries(){
 try{
 const response=await fetch("/api/series");
 const data=await response.json();
-if(!response.ok||!data.success) throw new Error();
+if(!response.ok||!data.success)throw new Error();
 allSeries=data.series||[];
+renderMovies();
 renderSeries();
 }catch(e){
 document.getElementById("seriesList").innerHTML=
@@ -164,12 +199,28 @@ document.getElementById("seriesList").innerHTML=
 }
 }
 
+function videoPlayer(video){
+if(!video)return '<p class="note">لینک ویدیو ثبت نشده است.</p>';
+
+const admLink="intent://"+video.replace(/^https?:\/\//,"")+
+"#Intent;scheme=https;action=android.intent.action.VIEW;type=video/mp4;end";
+
+return `
+<video class="video" controls playsinline preload="metadata">
+<source src="${safe(video)}" type="video/mp4">
+مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.
+</video>
+<div>
+<a class="action" href="${safe(video)}" target="_blank" rel="noopener">⬇ دانلود با مرورگر</a>
+<a class="action adm" href="${safe(admLink)}">🚀 دانلود با ADM</a>
+</div>`;
+}
+
 async function showDetails(item,type){
 const modal=document.getElementById("detailModal");
 const content=document.getElementById("detailContent");
-const title=item.title||item.name||"بدون عنوان";
-const poster=item.poster_url||item.poster||item.image_url||"";
-const video=item.video_url||"";
+const title=item.title||"بدون عنوان";
+const poster=item.poster_url||"";
 
 let html=`
 <h2>${safe(title)}</h2>
@@ -184,23 +235,13 @@ ${poster?`<img class="detail-poster" src="${safe(poster)}" alt="${safe(title)}">
 <div style="clear:both"></div>
 `;
 
-if(video){
-const encodedVideo=encodeURIComponent(video);
-const admLink="intent://"+video.replace(/^https?:\/\//,"")+
-"#Intent;scheme=https;action=android.intent.action.VIEW;type=video/mp4;end";
-
-html+=`
-<video class="video" controls playsinline preload="metadata">
-<source src="${safe(video)}" type="video/mp4">
-مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.
-</video>
-<div>
-<a class="action" href="${safe(video)}" target="_blank" rel="noopener">⬇ دانلود با مرورگر</a>
-<a class="action adm" href="${safe(admLink)}">🚀 دانلود با ADM</a>
-</div>
-`;
+if(type==="movie"){
+html+=videoPlayer(item.video_url||"");
 }else{
-html+='<p class="note">لینک ویدیو برای این فلم ثبت نشده است.</p>';
+html+=`
+<div id="seriesEpisodes">
+<p class="status">در حال دریافت فصل‌ها و قسمت‌ها...</p>
+</div>`;
 }
 
 html+=`
@@ -209,10 +250,102 @@ html+=`
 <div id="commentsList" class="status">در حال دریافت نظرات...</div>
 <p class="note">ثبت نظر کاربران به فعال‌سازی سیستم حساب کاربری و ورود امن نیاز دارد.</p>
 </div>`;
+
 content.innerHTML=html;
 modal.style.display="block";
-if(type==="movie"&&item.id){loadComments(item.id);}
-else{document.getElementById("commentsList").textContent="نظری ثبت نشده است.";}
+
+if(type==="series"){
+loadSeriesEpisodes(item.id);
+}else if(item.id){
+loadComments(item.id);
+}
+}
+
+async function loadSeriesEpisodes(seriesId){
+const box=document.getElementById("seriesEpisodes");
+if(!box)return;
+
+try{
+const response=await fetch("/api/seasons?series_id="+encodeURIComponent(seriesId));
+const data=await response.json();
+if(!response.ok||!data.success)throw new Error();
+
+const seasons=data.seasons||[];
+if(!seasons.length){
+box.innerHTML='<p class="note">هنوز فصلی برای این سریال ثبت نشده است.</p>';
+return;
+}
+
+let html="<h3>📺 فصل‌ها و قسمت‌ها</h3>";
+let firstEpisode=null;
+
+for(const season of seasons){
+const epResponse=await fetch("/api/episodes?season_id="+encodeURIComponent(season.id));
+const epData=await epResponse.json();
+
+if(!epResponse.ok||!epData.success)throw new Error();
+
+const episodes=epData.episodes||[];
+
+html+=`<div class="season-box">
+<div class="season-title">${safe(season.title||("فصل "+season.season_number))}</div>
+<div>`;
+
+episodes.forEach(ep=>{
+if(!firstEpisode)firstEpisode=ep;
+html+=`<button class="episode-btn" data-episode="${safe(ep.id)}">
+قسمت ${safe(ep.episode_number)} - ${safe(ep.title)}
+</button>`;
+});
+
+html+="</div></div>";
+}
+
+html+='<div id="episodePlayer"></div>';
+box.innerHTML=html;
+
+if(!firstEpisode){
+box.innerHTML+='<p class="note">هنوز قسمتی برای این سریال ثبت نشده است.</p>';
+return;
+}
+
+const buttons=box.querySelectorAll(".episode-btn");
+
+buttons.forEach(button=>{
+button.addEventListener("click",()=>{
+const episode=episodesById.get(button.dataset.episode);
+if(episode)selectEpisode(episode,box,buttons);
+});
+});
+
+episodesById.clear();
+for(const season of seasons){
+const epResponse=await fetch("/api/episodes?season_id="+encodeURIComponent(season.id));
+const epData=await epResponse.json();
+(epData.episodes||[]).forEach(ep=>episodesById.set(String(ep.id),ep));
+}
+
+selectEpisode(firstEpisode,box,buttons);
+
+}catch(e){
+box.innerHTML='<p class="note">دریافت فصل‌ها و قسمت‌ها ناموفق بود. لطفاً دوباره تلاش کنید.</p>';
+}
+}
+
+const episodesById=new Map();
+
+function selectEpisode(episode,box,buttons){
+buttons.forEach(button=>{
+button.classList.toggle("active",button.dataset.episode===String(episode.id));
+});
+
+const player=box.querySelector("#episodePlayer");
+if(!player)return;
+
+player.innerHTML=`
+<h3>▶ ${safe(episode.title||("قسمت "+episode.episode_number))}</h3>
+${videoPlayer(episode.video_url||"")}
+`;
 }
 
 async function loadComments(movieId){
@@ -220,12 +353,14 @@ const box=document.getElementById("commentsList");
 try{
 const response=await fetch("/api/comments?movie_id="+encodeURIComponent(movieId));
 const data=await response.json();
-if(!data.success) throw new Error();
+if(!data.success)throw new Error();
+
 box.replaceChildren();
 if(!data.comments||!data.comments.length){
 box.textContent="هنوز نظری ثبت نشده است.";
 return;
 }
+
 data.comments.forEach(comment=>{
 const div=document.createElement("div");
 div.className="comment";
@@ -238,20 +373,25 @@ date.textContent=comment.created_at||"";
 div.append(name,text,date);
 box.appendChild(div);
 });
-}catch(e){box.textContent="دریافت نظرات فعلاً ممکن نیست.";}
+}catch(e){
+box.textContent="دریافت نظرات فعلاً ممکن نیست.";
+}
 }
 
 function closeDetails(){
 document.getElementById("detailModal").style.display="none";
 document.getElementById("detailContent").innerHTML="";
 }
+
 document.getElementById("search").addEventListener("input",()=>{
 renderMovies();
 renderSeries();
 });
+
 document.getElementById("detailModal").addEventListener("click",e=>{
-if(e.target.id==="detailModal") closeDetails();
+if(e.target.id==="detailModal")closeDetails();
 });
+
 loadMovies();
 loadSeries();
 </script>
