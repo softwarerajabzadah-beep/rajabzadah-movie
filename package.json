@@ -1,0 +1,9 @@
+
+{
+  "name": "rajabzadah-movie",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.2"
+  }
+}
