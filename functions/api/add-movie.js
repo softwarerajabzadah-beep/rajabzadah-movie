@@ -3,9 +3,7 @@ import { isAdmin } from "./_admin-auth.js";
 
 export async function onRequestPost({ request, env }) {
   try {
-    const authorized = await isAdmin(request, env);
-
-    if (!authorized) {
+    if (!(await isAdmin(request, env))) {
       return Response.json(
         { success: false, error: "اجازه دسترسی ندارید" },
         { status: 401 }
@@ -21,14 +19,22 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const result = await env.DB.prepare(
-      "INSERT INTO movies (title, description) VALUES (?, ?)"
-    ).bind(
-      data.title.trim(),
+    const title = data.title.trim();
+    const description =
       typeof data.description === "string"
         ? data.description
-        : ""
-    ).run();
+        : "";
+
+    const baseSlug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "movie";
+
+    const slug = `${baseSlug}-${Date.now()}`;
+
+    const result = await env.DB.prepare(
+      "INSERT INTO movies (title, slug, description) VALUES (?, ?, ?)"
+    ).bind(title, slug, description).run();
 
     return Response.json({
       success: true,
