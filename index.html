@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>RAJABZADAH MOVIE</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Tahoma,Arial}
@@ -28,7 +27,6 @@ h2{margin:25px 5% 15px}
 .movie button{margin:5px 10px;padding:10px 15px;background:#e50914;color:white;border:0;border-radius:5px;cursor:pointer}
 .status{text-align:center;color:#aaa;padding:20px}
 footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:40px}
-
 .modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;overflow-y:auto;padding:15px}
 .modal-content{background:#202020;max-width:750px;margin:20px auto;padding:18px;border-radius:12px}
 .close{float:left;background:#e50914;color:white;border:0;padding:9px 14px;border-radius:5px}
@@ -36,6 +34,7 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 .info{color:#ddd;line-height:2;font-size:14px}
 .video{width:100%;margin-top:15px;background:black;border-radius:8px}
 .action{display:inline-block;background:#e50914;color:white;text-decoration:none;padding:12px 17px;border-radius:6px;margin:8px 4px}
+.adm{background:#176b35}
 .comments{border-top:1px solid #444;margin-top:25px;padding-top:15px}
 .comment{background:#292929;padding:12px;margin:10px 0;border-radius:7px;line-height:1.8}
 .note{color:#ffc66d;font-size:13px;line-height:2}
@@ -45,7 +44,6 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 }
 </style>
 </head>
-
 <body>
 <header>
 <div class="logo">RAJABZADAH MOVIE</div>
@@ -55,28 +53,18 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 <a href="#series">سریال‌ها</a>
 </nav>
 </header>
-
 <section class="hero">
 <p>به دنیای سرگرمی خوش آمدید</p>
 <h1>RAJABZADAH MOVIE</h1>
 <p>تماشای فلم‌ها و سریال‌های مورد علاقه‌تان در یک مکان</p>
 <button class="btn" onclick="document.getElementById('movies').scrollIntoView()">مشاهده فلم‌ها</button>
 </section>
-
 <input id="search" class="search" placeholder="نام فلم یا سریال را جستجو کنید...">
-
 <h2 id="movies">🎬 فلم‌ها</h2>
-<div id="movieList" class="movies">
-<div class="status">در حال دریافت فلم‌ها...</div>
-</div>
-
+<div id="movieList" class="movies"><div class="status">در حال دریافت فلم‌ها...</div></div>
 <h2 id="series">📺 سریال‌ها</h2>
-<div id="seriesList" class="movies">
-<div class="status">در حال دریافت سریال‌ها...</div>
-</div>
-
+<div id="seriesList" class="movies"><div class="status">در حال دریافت سریال‌ها...</div></div>
 <div id="message" class="status"></div>
-
 <div id="detailModal" class="modal">
 <div class="modal-content">
 <button class="close" onclick="closeDetails()">بستن ✕</button>
@@ -84,12 +72,10 @@ footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:4
 <div id="detailContent"></div>
 </div>
 </div>
-
 <footer>
 <strong>RAJABZADAH MOVIE © 2026</strong>
 <p>دنیای فلم و سریال، همیشه همراه شما</p>
 </footer>
-
 <script>
 let allMovies=[];
 let allSeries=[];
@@ -103,10 +89,8 @@ return String(value ?? "").replace(/[&<>"']/g,c=>({
 function makeCard(item,type){
 const card=document.createElement("div");
 card.className="movie";
-
 const poster=document.createElement("div");
 poster.className="poster";
-
 const imageUrl=item.poster_url||item.poster||item.image_url||"";
 if(imageUrl){
 const img=document.createElement("img");
@@ -114,20 +98,14 @@ img.src=imageUrl;
 img.alt=item.title||item.name||"";
 img.onerror=()=>{poster.textContent="🎬";};
 poster.appendChild(img);
-}else{
-poster.textContent=type==="movie"?"🎬":"📺";
-}
-
+}else{poster.textContent=type==="movie"?"🎬":"📺";}
 const title=document.createElement("h3");
 title.textContent=item.title||item.name||"بدون عنوان";
-
 const desc=document.createElement("p");
 desc.textContent=item.description||"بدون توضیحات";
-
 const button=document.createElement("button");
 button.textContent="مشاهده جزئیات";
 button.onclick=()=>showDetails(item,type);
-
 card.append(poster,title,desc,button);
 return card;
 }
@@ -136,12 +114,9 @@ function renderMovies(){
 const container=document.getElementById("movieList");
 const q=document.getElementById("search").value.trim().toLowerCase();
 container.replaceChildren();
-
 const filtered=allMovies.filter(m=>
 (m.title||"").toLowerCase().includes(q)||
-(m.description||"").toLowerCase().includes(q)
-);
-
+(m.description||"").toLowerCase().includes(q));
 if(!filtered.length){
 container.innerHTML='<div class="status">فلمی پیدا نشد.</div>';
 return;
@@ -153,12 +128,9 @@ function renderSeries(){
 const container=document.getElementById("seriesList");
 const q=document.getElementById("search").value.trim().toLowerCase();
 container.replaceChildren();
-
 const filtered=allSeries.filter(s=>
 (s.title||s.name||"").toLowerCase().includes(q)||
-(s.description||"").toLowerCase().includes(q)
-);
-
+(s.description||"").toLowerCase().includes(q));
 if(!filtered.length){
 container.innerHTML='<div class="status">سریالی پیدا نشد.</div>';
 return;
@@ -213,12 +185,19 @@ ${poster?`<img class="detail-poster" src="${safe(poster)}" alt="${safe(title)}">
 `;
 
 if(video){
+const encodedVideo=encodeURIComponent(video);
+const admLink="intent://"+video.replace(/^https?:\/\//,"")+
+"#Intent;scheme=https;action=android.intent.action.VIEW;type=video/mp4;end";
+
 html+=`
 <video class="video" controls playsinline preload="metadata">
 <source src="${safe(video)}" type="video/mp4">
 مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.
 </video>
-<a class="action" href="${safe(video)}" target="_blank" rel="noopener">⬇ دانلود ویدیو</a>
+<div>
+<a class="action" href="${safe(video)}" target="_blank" rel="noopener">⬇ دانلود با مرورگر</a>
+<a class="action adm" href="${safe(admLink)}">🚀 دانلود با ADM</a>
+</div>
 `;
 }else{
 html+='<p class="note">لینک ویدیو برای این فلم ثبت نشده است.</p>';
@@ -229,17 +208,11 @@ html+=`
 <h3>💬 نظرات کاربران</h3>
 <div id="commentsList" class="status">در حال دریافت نظرات...</div>
 <p class="note">ثبت نظر کاربران به فعال‌سازی سیستم حساب کاربری و ورود امن نیاز دارد.</p>
-</div>
-`;
-
+</div>`;
 content.innerHTML=html;
 modal.style.display="block";
-
-if(type==="movie"&&item.id){
-loadComments(item.id);
-}else{
-document.getElementById("commentsList").textContent="نظری ثبت نشده است.";
-}
+if(type==="movie"&&item.id){loadComments(item.id);}
+else{document.getElementById("commentsList").textContent="نظری ثبت نشده است.";}
 }
 
 async function loadComments(movieId){
@@ -247,51 +220,38 @@ const box=document.getElementById("commentsList");
 try{
 const response=await fetch("/api/comments?movie_id="+encodeURIComponent(movieId));
 const data=await response.json();
-
 if(!data.success) throw new Error();
-
 box.replaceChildren();
-
 if(!data.comments||!data.comments.length){
 box.textContent="هنوز نظری ثبت نشده است.";
 return;
 }
-
 data.comments.forEach(comment=>{
 const div=document.createElement("div");
 div.className="comment";
-
 const name=document.createElement("strong");
 name.textContent=comment.username||"کاربر";
-
 const text=document.createElement("p");
 text.textContent=comment.content||"";
-
 const date=document.createElement("small");
 date.textContent=comment.created_at||"";
-
 div.append(name,text,date);
 box.appendChild(div);
 });
-}catch(e){
-box.textContent="دریافت نظرات فعلاً ممکن نیست.";
-}
+}catch(e){box.textContent="دریافت نظرات فعلاً ممکن نیست.";}
 }
 
 function closeDetails(){
 document.getElementById("detailModal").style.display="none";
 document.getElementById("detailContent").innerHTML="";
 }
-
 document.getElementById("search").addEventListener("input",()=>{
 renderMovies();
 renderSeries();
 });
-
 document.getElementById("detailModal").addEventListener("click",e=>{
 if(e.target.id==="detailModal") closeDetails();
 });
-
 loadMovies();
 loadSeries();
 </script>
