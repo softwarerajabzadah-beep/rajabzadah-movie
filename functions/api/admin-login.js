@@ -30,7 +30,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const expires = Math.floor(Date.now() / 1000) + 28800;
+    const remember = data.remember === true;
+    const maxAge = remember ? 2592000 : 28800;
+    const expires = Math.floor(Date.now() / 1000) + maxAge;
+
     const payload = toBase64Url(
       new TextEncoder().encode(JSON.stringify({
         role: "admin",
@@ -60,10 +63,11 @@ export async function onRequestPost({ request, env }) {
       {
         headers: {
           "Set-Cookie":
-            `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`
+            `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`
         }
       }
     );
+
   } catch {
     return Response.json(
       { success: false, error: "درخواست نامعتبر است" },
