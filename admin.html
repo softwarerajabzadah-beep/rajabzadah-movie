@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت | RAJABZADAH MOVIE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101010;
+      color: white;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .container {
+      max-width: 500px;
+      margin: 45px auto;
+      background: #1d1d1d;
+      padding: 25px;
+      border-radius: 14px;
+      border: 1px solid #444;
+    }
+    h2 { text-align: center; color: #e63946; }
+    input, textarea, button {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input, textarea {
+      background: #292929;
+      color: white;
+      border: 1px solid #555;
+    }
+    button {
+      background: #c62828;
+      color: white;
+      border: 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #panel { display: none; }
+    #message { text-align: center; color: #ffd166; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>RAJABZADAH MOVIE</h2>
+
+    <section id="login">
+      <h3>ورود مدیر</h3>
+      <input id="password" type="password"
+        placeholder="رمز مدیر را وارد کنید">
+      <button onclick="login()">ورود به پنل</button>
+    </section>
+
+    <section id="panel">
+      <h3>اضافه‌کردن فلم جدید</h3>
+      <input id="title" placeholder="نام فلم">
+      <textarea id="description"
+        placeholder="توضیحات فلم"></textarea>
+      <button onclick="addMovie()">ثبت فلم</button>
+    </section>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const message = document.getElementById("message");
+
+    async function login() {
+      message.textContent = "در حال بررسی...";
+      try {
+        const response = await fetch("/api/admin-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: document.getElementById("password").value
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          document.getElementById("login").style.display = "none";
+          document.getElementById("panel").style.display = "block";
+          message.textContent = "ورود موفقانه بود";
+        } else {
+          message.textContent = result.error || "ورود ناموفق بود";
+        }
+      } catch {
+        message.textContent = "ارتباط با سرور برقرار نشد";
+      }
+    }
+
+    async function addMovie() {
+      const title = document.getElementById("title").value.trim();
+      const description =
+        document.getElementById("description").value.trim();
+
+      if (!title) {
+        message.textContent = "نام فلم را وارد کنید";
+        return;
+      }
+
+      message.textContent = "در حال ثبت فلم...";
+
+      try {
+        const response = await fetch("/api/add-movie", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, description })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          message.textContent = "فلم موفقانه ثبت شد";
+          document.getElementById("title").value = "";
+          document.getElementById("description").value = "";
+        } else {
+          message.textContent = result.error || "ثبت فلم ناکام شد";
+        }
+      } catch {
+        message.textContent = "ارتباط با سرور برقرار نشد";
+      }
+    }
+  </script>
+</body>
+</html>
