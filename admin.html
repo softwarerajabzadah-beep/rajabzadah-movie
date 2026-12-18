@@ -18,17 +18,30 @@ button:disabled{opacity:.5}
 #panel{display:none}
 .section{border-top:1px solid #444;margin-top:22px;padding-top:12px}
 #message{text-align:center;color:#ffd166;overflow-wrap:anywhere}
-small{color:#aaa}
+.password-row{display:flex;gap:7px}
+.password-row input{flex:1;min-width:0}
+.password-row button{width:65px}
+.remember{display:flex;align-items:center;gap:8px;margin:12px 0}
+.remember input{width:auto}
 </style>
 </head>
 <body>
 <div class="container">
-
 <h2>RAJABZADAH MOVIE</h2>
 
 <section id="login">
 <h3>ورود مدیر</h3>
+
+<div class="password-row">
 <input id="password" type="password" placeholder="رمز مدیر">
+<button type="button" onclick="togglePassword()">👁</button>
+</div>
+
+<label class="remember">
+<input id="remember" type="checkbox">
+مرا به خاطر بسپار (۳۰ روز)
+</label>
+
 <button onclick="login()">ورود به پنل</button>
 </section>
 
@@ -59,11 +72,11 @@ small{color:#aaa}
 
 <div class="section">
 <h3>📁 اضافه‌کردن فصل</h3>
-<select id="season_series" onchange="loadSeasons()">
+<select id="season_series">
 <option value="">انتخاب سریال</option>
 </select>
 <input id="season_number" type="number" placeholder="شماره فصل">
-<input id="season_title" placeholder="نام فصل، مثلاً فصل اول">
+<input id="season_title" placeholder="نام فصل">
 <button onclick="addSeason()">ثبت فصل</button>
 </div>
 
@@ -72,11 +85,9 @@ small{color:#aaa}
 <select id="episode_series" onchange="loadEpisodeSeasons()">
 <option value="">انتخاب سریال</option>
 </select>
-
 <select id="episode_season">
 <option value="">ابتدا فصل را انتخاب کنید</option>
 </select>
-
 <input id="episode_number" type="number" placeholder="شماره قسمت">
 <input id="episode_title" placeholder="نام قسمت *">
 <textarea id="episode_description" placeholder="توضیحات قسمت"></textarea>
@@ -86,223 +97,170 @@ small{color:#aaa}
 </div>
 
 </section>
-
 <p id="message"></p>
 </div>
 
 <script>
-const message = document.getElementById("message");
+const message=document.getElementById("message");
 
-async function api(url, options = {}) {
-  const response = await fetch(url, options);
-  const result = await response.json();
-  if (!response.ok || !result.success) {
-    throw new Error(result.error || "عملیات ناموفق بود");
-  }
-  return result;
+function togglePassword(){
+ const field=document.getElementById("password");
+ field.type=field.type==="password"?"text":"password";
 }
 
-async function login() {
-  message.textContent = "در حال بررسی...";
-  try {
-    await api("/api/admin-login", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        password: document.getElementById("password").value
-      })
-    });
-
-    document.getElementById("login").style.display = "none";
-    document.getElementById("panel").style.display = "block";
-    message.textContent = "ورود موفقانه بود";
-    await loadSeries();
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function api(url,options={}){
+ const response=await fetch(url,options);
+ const result=await response.json();
+ if(!response.ok||!result.success){
+  throw new Error(result.error||"عملیات ناموفق بود");
+ }
+ return result;
 }
 
-async function addMovie() {
-  const data = {
-    title: document.getElementById("movie_title").value.trim(),
-    description: document.getElementById("movie_description").value.trim(),
-    poster_url: document.getElementById("movie_poster").value.trim(),
-    video_url: document.getElementById("movie_video").value.trim(),
-    release_year: document.getElementById("movie_year").value,
-    country: document.getElementById("movie_country").value.trim(),
-    language: document.getElementById("movie_language").value.trim()
-  };
-
-  if (!data.title) {
-    message.textContent = "نام فلم را وارد کنید";
-    return;
-  }
-
-  try {
-    message.textContent = "در حال ثبت فلم...";
-    await api("/api/add-movie", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data)
-    });
-
-    message.textContent = "فلم موفقانه ثبت شد";
-    ["movie_title","movie_description","movie_poster","movie_video",
-     "movie_year","movie_country","movie_language"].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function login(){
+ message.textContent="در حال بررسی...";
+ try{
+  await api("/api/admin-login",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    password:document.getElementById("password").value,
+    remember:document.getElementById("remember").checked
+   })
+  });
+  showPanel();
+ }catch(error){
+  message.textContent=error.message;
+ }
 }
 
-async function loadSeries() {
-  try {
-    const result = await api("/api/series");
-    const selects = [
-      document.getElementById("season_series"),
-      document.getElementById("episode_series")
-    ];
-
-    selects.forEach(select => {
-      select.innerHTML = '<option value="">انتخاب سریال</option>';
-      (result.series || []).forEach(series => {
-        const option = document.createElement("option");
-        option.value = series.id;
-        option.textContent = series.title;
-        select.appendChild(option);
-      });
-    });
-  } catch (error) {
-    message.textContent = "بارگذاری سریال‌ها ناکام شد: " + error.message;
-  }
+function showPanel(){
+ document.getElementById("login").style.display="none";
+ document.getElementById("panel").style.display="block";
+ message.textContent="ورود موفقانه بود";
+ loadSeries();
 }
 
-async function addSeries() {
-  const data = {
-    title: document.getElementById("series_title").value.trim(),
-    description: document.getElementById("series_description").value.trim(),
-    poster_url: document.getElementById("series_poster").value.trim(),
-    release_year: document.getElementById("series_year").value,
-    country: document.getElementById("series_country").value.trim(),
-    language: document.getElementById("series_language").value.trim()
-  };
-
-  if (!data.title) {
-    message.textContent = "نام سریال را وارد کنید";
-    return;
-  }
-
-  try {
-    message.textContent = "در حال ثبت سریال...";
-    await api("/api/add-series", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data)
-    });
-
-    message.textContent = "سریال موفقانه ثبت شد";
-    ["series_title","series_description","series_poster",
-     "series_year","series_country","series_language"].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-    await loadSeries();
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function addMovie(){
+ const data={
+  title:movie_title.value.trim(),
+  description:movie_description.value.trim(),
+  poster_url:movie_poster.value.trim(),
+  video_url:movie_video.value.trim(),
+  release_year:movie_year.value,
+  country:movie_country.value.trim(),
+  language:movie_language.value.trim()
+ };
+ if(!data.title){message.textContent="نام فلم را وارد کنید";return;}
+ try{
+  message.textContent="در حال ثبت فلم...";
+  await api("/api/add-movie",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(data)
+  });
+  message.textContent="فلم موفقانه ثبت شد";
+  ["movie_title","movie_description","movie_poster","movie_video","movie_year","movie_country","movie_language"].forEach(id=>document.getElementById(id).value="");
+ }catch(error){message.textContent=error.message;}
 }
 
-async function addSeason() {
-  const data = {
-    series_id: document.getElementById("season_series").value,
-    season_number: document.getElementById("season_number").value,
-    title: document.getElementById("season_title").value.trim()
-  };
-
-  if (!data.series_id || !data.season_number) {
-    message.textContent = "سریال و شماره فصل را انتخاب کنید";
-    return;
-  }
-
-  try {
-    message.textContent = "در حال ثبت فصل...";
-    await api("/api/add-season", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data)
-    });
-
-    message.textContent = "فصل موفقانه ثبت شد";
-    document.getElementById("season_number").value = "";
-    document.getElementById("season_title").value = "";
-    await loadSeasons();
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function loadSeries(){
+ try{
+  const result=await api("/api/series");
+  ["season_series","episode_series"].forEach(id=>{
+   const select=document.getElementById(id);
+   select.innerHTML='<option value="">انتخاب سریال</option>';
+   (result.series||[]).forEach(item=>{
+    const option=document.createElement("option");
+    option.value=item.id;
+    option.textContent=item.title;
+    select.appendChild(option);
+   });
+  });
+ }catch(error){message.textContent=error.message;}
 }
 
-async function loadSeasons() {
-  const seriesId = document.getElementById("season_series").value;
-  if (!seriesId) return;
-
-  try {
-    await api("/api/seasons?series_id=" + encodeURIComponent(seriesId));
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function addSeries(){
+ const data={
+  title:series_title.value.trim(),
+  description:series_description.value.trim(),
+  poster_url:series_poster.value.trim(),
+  release_year:series_year.value,
+  country:series_country.value.trim(),
+  language:series_language.value.trim()
+ };
+ if(!data.title){message.textContent="نام سریال را وارد کنید";return;}
+ try{
+  message.textContent="در حال ثبت سریال...";
+  await api("/api/add-series",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(data)
+  });
+  message.textContent="سریال موفقانه ثبت شد";
+  ["series_title","series_description","series_poster","series_year","series_country","series_language"].forEach(id=>document.getElementById(id).value="");
+  await loadSeries();
+ }catch(error){message.textContent=error.message;}
 }
 
-async function loadEpisodeSeasons() {
-  const seriesId = document.getElementById("episode_series").value;
-  const select = document.getElementById("episode_season");
-  select.innerHTML = '<option value="">انتخاب فصل</option>';
-
-  if (!seriesId) return;
-
-  try {
-    const result = await api("/api/seasons?series_id=" + encodeURIComponent(seriesId));
-    (result.seasons || []).forEach(season => {
-      const option = document.createElement("option");
-      option.value = season.id;
-      option.textContent = season.title || ("فصل " + season.season_number);
-      select.appendChild(option);
-    });
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function addSeason(){
+ const data={
+  series_id:document.getElementById("season_series").value,
+  season_number:document.getElementById("season_number").value,
+  title:document.getElementById("season_title").value.trim()
+ };
+ if(!data.series_id||!data.season_number){message.textContent="سریال و شماره فصل را انتخاب کنید";return;}
+ try{
+  message.textContent="در حال ثبت فصل...";
+  await api("/api/add-season",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(data)
+  });
+  message.textContent="فصل موفقانه ثبت شد";
+  document.getElementById("season_number").value="";
+  document.getElementById("season_title").value="";
+ }catch(error){message.textContent=error.message;}
 }
 
-async function addEpisode() {
-  const data = {
-    season_id: document.getElementById("episode_season").value,
-    episode_number: document.getElementById("episode_number").value,
-    title: document.getElementById("episode_title").value.trim(),
-    description: document.getElementById("episode_description").value.trim(),
-    video_url: document.getElementById("episode_video").value.trim(),
-    duration: document.getElementById("episode_duration").value
-  };
+async function loadEpisodeSeasons(){
+ const id=document.getElementById("episode_series").value;
+ const select=document.getElementById("episode_season");
+ select.innerHTML='<option value="">انتخاب فصل</option>';
+ if(!id)return;
+ try{
+  const result=await api("/api/seasons?series_id="+encodeURIComponent(id));
+  (result.seasons||[]).forEach(item=>{
+   const option=document.createElement("option");
+   option.value=item.id;
+   option.textContent=item.title||("فصل "+item.season_number);
+   select.appendChild(option);
+  });
+ }catch(error){message.textContent=error.message;}
+}
 
-  if (!data.season_id || !data.episode_number || !data.title || !data.video_url) {
-    message.textContent = "فصل، شماره قسمت، نام و لینک ویدیو ضروری است";
-    return;
-  }
-
-  try {
-    message.textContent = "در حال ثبت قسمت...";
-    await api("/api/add-episode", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data)
-    });
-
-    message.textContent = "قسمت موفقانه ثبت شد";
-    ["episode_number","episode_title","episode_description",
-     "episode_video","episode_duration"].forEach(id => {
-      document.getElementById(id).value = "";
-    });
-  } catch (error) {
-    message.textContent = error.message;
-  }
+async function addEpisode(){
+ const data={
+  season_id:document.getElementById("episode_season").value,
+  episode_number:document.getElementById("episode_number").value,
+  title:document.getElementById("episode_title").value.trim(),
+  description:document.getElementById("episode_description").value.trim(),
+  video_url:document.getElementById("episode_video").value.trim(),
+  duration:document.getElementById("episode_duration").value
+ };
+ if(!data.season_id||!data.episode_number||!data.title||!data.video_url){
+  message.textContent="فصل، شماره قسمت، نام و لینک ویدیو ضروری است";return;
+ }
+ try{
+  message.textContent="در حال ثبت قسمت...";
+  await api("/api/add-episode",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(data)
+  });
+  message.textContent="قسمت موفقانه ثبت شد";
+  ["episode_number","episode_title","episode_description","episode_video","episode_duration"].forEach(id=>document.getElementById(id).value="");
+ }catch(error){message.textContent=error.message;}
 }
 </script>
 </body>
