@@ -1,19 +1,6 @@
 
 import { generateAuthenticationOptions } from "@simplewebauthn/server";
 
-function fromBase64url(value) {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base64);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
-}
-
-function base64url(bytes) {
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-}
-
 export async function onRequestPost({ request, env }) {
   try {
     const host = new URL(request.url).hostname;
@@ -32,21 +19,19 @@ export async function onRequestPost({ request, env }) {
     const options = await generateAuthenticationOptions({
       rpID: host,
       allowCredentials: result.results.map(item => ({
-        id: fromBase64url(item.credential_id),
+        id: item.credential_id,
         type: "public-key"
       })),
       userVerification: "required",
       timeout: 60000
     });
 
-    const challenge = base64url(options.challenge);
-
     return Response.json(
       { success: true, options },
       {
         headers: {
           "Set-Cookie":
-            `passkey_challenge=${challenge}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=300`
+            `passkey_challenge=${options.challenge}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=300`
         }
       }
     );
