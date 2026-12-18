@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env }) {
     });
   } catch (error) {
     return Response.json(
-      { success: false, error: "خطا در ثبت فلم" },
+      { success: false, error: error.message },
       { status: 500 }
     );
   }
