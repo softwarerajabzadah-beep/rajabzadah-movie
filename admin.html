@@ -109,7 +109,7 @@ function togglePassword(){
 }
 
 async function api(url,options={}){
- const response=await fetch(url,options);
+ const response=await fetch(url,{...options,credentials:"same-origin"});
  const result=await response.json();
  if(!response.ok||!result.success){
   throw new Error(result.error||"عملیات ناموفق بود");
@@ -302,6 +302,7 @@ async function addEpisode(){
   async function request(url, body) {
     const response = await fetch(url, {
       method: "POST",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined
     });
@@ -408,5 +409,4 @@ async function addEpisode(){
 })();
 </script>
 </body>
-
 </html>
