@@ -1,12 +1,6 @@
 
 import { generateAuthenticationOptions } from "@simplewebauthn/server";
 
-function fromBase64url(value) {
-  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base64);
-  return Uint8Array.from(binary, c => c.charCodeAt(0));
-}
-
 export async function onRequestPost({ request, env }) {
   try {
     const host = new URL(request.url).hostname;
@@ -25,7 +19,7 @@ export async function onRequestPost({ request, env }) {
     const options = await generateAuthenticationOptions({
       rpID: host,
       allowCredentials: result.results.map(item => ({
-        id: fromBase64url(item.credential_id),
+        id: item.credential_id,
         type: "public-key"
       })),
       userVerification: "required",
