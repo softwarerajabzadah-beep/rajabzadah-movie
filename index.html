@@ -4,392 +4,674 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101010">
-<title>RAJABZADAH MOVIE</title>
+<meta name="theme-color" content="#09090d">
+<title>RAJABZADAH MOVIE | دنیای فلم و سریال</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Tahoma,Arial}
-header{background:#191919;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{color:#e50914;font-size:21px;font-weight:bold}
-nav a{color:white;text-decoration:none;margin:7px}
-.hero{padding:45px 7%;background:linear-gradient(120deg,#101010,#501018,#101010)}
-.hero h1{font-size:30px}
-.hero p{color:#ddd;line-height:2}
-.btn{background:#e50914;color:white;border:0;padding:12px 20px;border-radius:6px;cursor:pointer}
-.search{display:block;width:90%;margin:22px auto;padding:14px;background:#222;color:white;border:1px solid #555;border-radius:8px;font-size:16px}
-h2{margin:25px 5% 15px}
-.movies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 5%}
-.movie{background:#202020;border-radius:9px;overflow:hidden;padding-bottom:12px}
-.poster{height:170px;background:#351116;display:flex;align-items:center;justify-content:center;font-size:45px}
-.poster img{width:100%;height:100%;object-fit:cover}
-.movie h3{font-size:14px;padding:0 10px}
-.movie p{font-size:12px;color:#bbb;padding:0 10px;line-height:1.8}
-.movie button{margin:5px 10px;padding:10px 15px;background:#e50914;color:white;border:0;border-radius:5px;cursor:pointer}
-.status{text-align:center;color:#aaa;padding:20px}
-footer{text-align:center;padding:30px;background:#191919;color:#aaa;margin-top:40px}
-.modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;overflow-y:auto;padding:15px}
-.modal-content{background:#202020;max-width:750px;margin:20px auto;padding:18px;border-radius:12px}
-.close{float:left;background:#e50914;color:white;border:0;padding:9px 14px;border-radius:5px}
-.detail-poster{width:150px;height:210px;object-fit:cover;border-radius:8px;float:right;margin:0 0 15px 15px}
-.info{color:#ddd;line-height:2;font-size:14px}
-.video{width:100%;margin-top:15px;background:black;border-radius:8px}
-.action{display:inline-block;background:#e50914;color:white;text-decoration:none;padding:12px 17px;border-radius:6px;margin:8px 4px}
+:root{
+ --red:#e50914;
+ --bg:#09090d;
+ --card:#17171f;
+ --muted:#aaa;
+ --gold:#ffc66d;
+}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:#fff;
+ font-family:Tahoma,Arial,sans-serif;
+}
+button,input{font-family:inherit}
+header{
+ position:sticky;top:0;z-index:20;
+ background:rgba(12,12,17,.96);
+ border-bottom:1px solid #292932;
+ padding:15px 5%;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:15px;
+ backdrop-filter:blur(12px);
+}
+.logo{
+ color:var(--red);font-size:21px;
+ font-weight:bold;letter-spacing:.5px;
+}
+nav{display:flex;gap:18px}
+nav a{
+ color:#eee;text-decoration:none;font-size:14px;
+}
+nav a:hover{color:var(--red)}
+.hero{
+ min-height:340px;padding:55px 7%;
+ display:flex;align-items:center;
+ background:
+ linear-gradient(90deg,rgba(0,0,0,.96),rgba(50,0,8,.65),rgba(0,0,0,.8)),
+ radial-gradient(circle at 75% 40%,#70121d,#160b12 55%,#09090d);
+ border-bottom:1px solid #292027;
+}
+.hero-content{max-width:650px}
+.hero-tag{
+ color:var(--gold);font-size:13px;
+ letter-spacing:2px;
+}
+.hero h1{
+ font-size:clamp(28px,6vw,48px);
+ margin:15px 0;color:#fff;
+}
+.hero p{color:#ddd;line-height:2;font-size:15px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{
+ display:inline-block;border:0;border-radius:7px;
+ padding:13px 20px;background:var(--red);
+ color:white;text-decoration:none;cursor:pointer;
+ font-size:14px;
+}
+.btn.secondary{background:#292932;border:1px solid #555}
+.btn:hover{filter:brightness(1.15)}
+.search-area{padding:25px 5% 5px}
+.search-box{
+ max-width:750px;margin:auto;position:relative;
+}
+.search-box input{
+ width:100%;padding:16px 48px 16px 15px;
+ background:#191921;color:white;
+ border:1px solid #393943;border-radius:10px;
+ font-size:15px;outline:none;
+}
+.search-box input:focus{border-color:var(--red)}
+.search-icon{
+ position:absolute;right:16px;top:13px;
+ font-size:20px;color:#aaa;
+}
+.section{padding:20px 5%}
+.section-heading{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ gap:10px;margin-bottom:18px;
+}
+.section-heading h2{
+ font-size:20px;margin:0;
+ border-right:4px solid var(--red);
+ padding-right:12px;
+}
+.section-heading span{font-size:12px;color:var(--muted)}
+.movies{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+.movie{
+ background:var(--card);border:1px solid #292932;
+ border-radius:10px;overflow:hidden;
+ transition:transform .2s,border-color .2s;
+}
+.movie:hover{
+ transform:translateY(-4px);
+ border-color:#8c2028;
+}
+.poster{
+ height:190px;background:#24202a;
+ position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+}
+.poster img{
+ width:100%;height:100%;object-fit:cover;
+ transition:transform .3s;
+}
+.movie:hover .poster img{transform:scale(1.05)}
+.poster-placeholder{font-size:48px;color:#777}
+.poster-label{
+ position:absolute;top:9px;right:9px;
+ background:var(--red);padding:5px 9px;
+ border-radius:5px;font-size:10px;
+}
+.movie-info{padding:12px}
+.movie h3{
+ font-size:14px;margin:0 0 8px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.movie p{
+ font-size:12px;color:var(--muted);
+ line-height:1.8;margin:0 0 10px;
+ height:42px;overflow:hidden;
+}
+.movie button{
+ width:100%;padding:10px;border:0;
+ border-radius:6px;background:#292932;
+ color:#fff;cursor:pointer;font-size:12px;
+}
+.movie button:hover{background:var(--red)}
+.status{
+ text-align:center;color:#aaa;
+ padding:25px;grid-column:1/-1;
+ line-height:2;
+}
+.divider{
+ height:1px;background:#292932;
+ margin:10px 5%;
+}
+.modal{
+ display:none;position:fixed;inset:0;
+ z-index:50;background:rgba(0,0,0,.88);
+ overflow-y:auto;padding:12px;
+}
+.modal-content{
+ background:#15151d;border:1px solid #34343d;
+ max-width:780px;margin:15px auto;
+ padding:18px;border-radius:13px;
+ min-height:150px;
+}
+.close{
+ float:left;background:#333;color:white;
+ border:0;border-radius:6px;padding:9px 13px;
+ cursor:pointer;
+}
+.detail-title{
+ font-size:22px;margin:12px 0 18px;
+ color:#fff;
+}
+.detail-poster{
+ width:135px;height:190px;object-fit:cover;
+ border-radius:8px;float:right;
+ margin:0 0 14px 15px;
+ background:#292932;
+}
+.info{color:#ddd;line-height:2;font-size:13px}
+.info p{margin:5px 0}
+.clear{clear:both}
+.video{
+ width:100%;margin-top:15px;
+ background:#000;border-radius:9px;
+ max-height:65vh;
+}
+.action{
+ display:inline-block;background:var(--red);
+ color:white;text-decoration:none;
+ padding:11px 14px;border-radius:6px;
+ margin:8px 3px;font-size:13px;
+}
 .adm{background:#176b35}
-.comments{border-top:1px solid #444;margin-top:25px;padding-top:15px}
-.comment{background:#292929;padding:12px;margin:10px 0;border-radius:7px;line-height:1.8}
-.note{color:#ffc66d;font-size:13px;line-height:2}
-.season-box{background:#292929;padding:12px;margin:15px 0;border-radius:8px}
-.season-title{font-size:17px;color:#ffc66d}
-.episode-btn{background:#444;color:white;border:1px solid #666;border-radius:6px;padding:10px;margin:5px;cursor:pointer}
-.episode-btn.active{background:#e50914;border-color:#e50914}
-@media(min-width:700px){
-.movies{grid-template-columns:repeat(5,minmax(0,1fr))}
-.poster{height:230px}
+.comments{
+ border-top:1px solid #383842;
+ margin-top:25px;padding-top:15px;
+}
+.comments h3,.episodes-title{font-size:17px}
+.comment{
+ background:#22222b;padding:12px;
+ margin:10px 0;border-radius:7px;
+ line-height:1.8;font-size:13px;
+}
+.comment p{color:#ddd}
+.comment small{color:#888}
+.note{color:var(--gold);font-size:12px;line-height:2}
+.season-box{
+ background:#20202a;border:1px solid #34343d;
+ padding:13px;margin:13px 0;border-radius:9px;
+}
+.season-title{
+ color:var(--gold);font-size:15px;
+ margin-bottom:10px;
+}
+.episode-btn{
+ background:#383842;color:white;
+ border:1px solid #555;border-radius:6px;
+ padding:10px;margin:4px;cursor:pointer;
+ font-size:12px;
+}
+.episode-btn.active{
+ background:var(--red);border-color:var(--red);
+}
+footer{
+ text-align:center;padding:30px 15px;
+ background:#111117;border-top:1px solid #292932;
+ color:#aaa;margin-top:35px;font-size:13px;
+ line-height:2;
+}
+footer strong{color:var(--red);font-size:16px}
+footer a{color:#ddd;text-decoration:none}
+@media(min-width:600px){
+ .movies{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .poster{height:230px}
+}
+@media(min-width:950px){
+ .movies{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ header{padding:13px 4%}
+ .logo{font-size:17px}
+ nav{gap:10px}
+ nav a{font-size:12px}
+ .hero{min-height:300px;padding:40px 6%}
+ .poster{height:165px}
+ .section{padding:18px 4%}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">RAJABZADAH MOVIE</div>
-<nav>
-<a href="#">خانه</a>
-<a href="#movies">فلم‌ها</a>
-<a href="#series">سریال‌ها</a>
-</nav>
+ <div class="logo">RAJABZADAH MOVIE</div>
+ <nav>
+  <a href="#">خانه</a>
+  <a href="#movies">فلم‌ها</a>
+  <a href="#series">سریال‌ها</a>
+ </nav>
 </header>
 
 <section class="hero">
-<p>به دنیای سرگرمی خوش آمدید</p>
-<h1>RAJABZADAH MOVIE</h1>
-<p>تماشای فلم‌ها و سریال‌های مورد علاقه‌تان در یک مکان</p>
-<button class="btn" onclick="document.getElementById('movies').scrollIntoView()">مشاهده فلم‌ها</button>
+ <div class="hero-content">
+  <div class="hero-tag">دنیای سرگرمی و سینما</div>
+  <h1>RAJABZADAH MOVIE</h1>
+  <p>
+   به دنیای فلم‌ها و سریال‌ها خوش آمدید.
+   فلم‌ها و سریال‌های مورد علاقه‌تان را در یک مکان تماشا کنید.
+  </p>
+  <div class="hero-actions">
+   <a class="btn" href="#movies">🎬 مشاهده فلم‌ها</a>
+   <a class="btn secondary" href="#series">📺 مشاهده سریال‌ها</a>
+  </div>
+ </div>
 </section>
 
-<input id="search" class="search" placeholder="نام فلم یا سریال را جستجو کنید...">
-
-<h2 id="movies">🎬 فلم‌ها</h2>
-<div id="movieList" class="movies">
-<div class="status">در حال دریافت فلم‌ها...</div>
+<div class="search-area">
+ <div class="search-box">
+  <span class="search-icon">⌕</span>
+  <input id="search" type="search"
+   placeholder="نام فلم یا سریال را جستجو کنید...">
+ </div>
 </div>
 
-<h2 id="series">📺 سریال‌ها</h2>
-<div id="seriesList" class="movies">
-<div class="status">در حال دریافت سریال‌ها...</div>
-</div>
+<section class="section" id="movies">
+ <div class="section-heading">
+  <h2>🎬 فلم‌ها</h2>
+  <span id="movieCount">در حال دریافت...</span>
+ </div>
+ <div id="movieList" class="movies">
+  <div class="status">در حال دریافت فلم‌ها...</div>
+ </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="section" id="series">
+ <div class="section-heading">
+  <h2>📺 سریال‌ها</h2>
+  <span id="seriesCount">در حال دریافت...</span>
+ </div>
+ <div id="seriesList" class="movies">
+  <div class="status">در حال دریافت سریال‌ها...</div>
+ </div>
+</section>
 
 <div id="detailModal" class="modal">
-<div class="modal-content">
-<button class="close" onclick="closeDetails()">بستن ✕</button>
-<div style="clear:both"></div>
-<div id="detailContent"></div>
-</div>
+ <div class="modal-content">
+  <button class="close" onclick="closeDetails()">بستن ✕</button>
+  <div class="clear"></div>
+  <div id="detailContent"></div>
+ </div>
 </div>
 
 <footer>
-<strong>RAJABZADAH MOVIE © 2026</strong>
-<p>دنیای فلم و سریال، همیشه همراه شما</p>
+ <strong>RAJABZADAH MOVIE</strong>
+ <p>دنیای فلم و سریال، همیشه همراه شما</p>
+ <p>© 2026 تمام حقوق محفوظ است</p>
+ <a href="/admin.html">ورود مدیریت</a>
 </footer>
 
 <script>
 let allMovies=[];
 let allSeries=[];
+const episodesById=new Map();
 
 function safe(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function safeUrl(value){
+ try{
+  const url=new URL(String(value||""));
+  if(url.protocol==="https:"||url.protocol==="http:"){
+   return safe(url.href);
+  }
+ }catch(e){}
+ return "";
 }
 
 function makeCard(item,type){
-const card=document.createElement("div");
-card.className="movie";
+ const card=document.createElement("div");
+ card.className="movie";
 
-const poster=document.createElement("div");
-poster.className="poster";
-const imageUrl=item.poster_url||"";
+ const poster=document.createElement("div");
+ poster.className="poster";
 
-if(imageUrl){
-const img=document.createElement("img");
-img.src=imageUrl;
-img.alt=item.title||"";
-img.onerror=()=>{poster.textContent="🎬";};
-poster.appendChild(img);
-}else{
-poster.textContent=type==="movie"?"🎬":"📺";
-}
+ const imageUrl=safeUrl(item.poster_url);
+ if(imageUrl){
+  const img=document.createElement("img");
+  img.src=imageUrl;
+  img.alt=item.title||"";
+  img.loading="lazy";
+  img.onerror=()=>{
+   img.remove();
+   poster.insertAdjacentHTML("beforeend",
+    '<span class="poster-placeholder">🎬</span>');
+  };
+  poster.appendChild(img);
+ }else{
+  poster.innerHTML='<span class="poster-placeholder">'+
+   (type==="movie"?"🎬":"📺")+'</span>';
+ }
 
-const title=document.createElement("h3");
-title.textContent=item.title||"بدون عنوان";
+ const label=document.createElement("span");
+ label.className="poster-label";
+ label.textContent=type==="movie"?"فلم":"سریال";
+ poster.appendChild(label);
 
-const desc=document.createElement("p");
-desc.textContent=item.description||"بدون توضیحات";
+ const info=document.createElement("div");
+ info.className="movie-info";
 
-const button=document.createElement("button");
-button.textContent="مشاهده جزئیات";
-button.onclick=()=>showDetails(item,type);
+ const title=document.createElement("h3");
+ title.textContent=item.title||"بدون عنوان";
 
-card.append(poster,title,desc,button);
-return card;
+ const desc=document.createElement("p");
+ desc.textContent=item.description||"بدون توضیحات";
+
+ const button=document.createElement("button");
+ button.textContent="مشاهده جزئیات";
+ button.onclick=()=>showDetails(item,type);
+
+ info.append(title,desc,button);
+ card.append(poster,info);
+ return card;
 }
 
 function renderMovies(){
-const container=document.getElementById("movieList");
-const q=document.getElementById("search").value.trim().toLowerCase();
-container.replaceChildren();
+ const container=document.getElementById("movieList");
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ container.replaceChildren();
 
-/* سریال‌هایی که در جدول سریال‌ها ثبت شده‌اند
-از بخش فلم‌ها پنهان می‌شوند. */
-const filtered=allMovies.filter(m=>{
-const isSeries=allSeries.some(s=>s.slug===m.slug);
-return !isSeries&&(
-(m.title||"").toLowerCase().includes(q)||
-(m.description||"").toLowerCase().includes(q)
-);
-});
+ const filtered=allMovies.filter(m=>{
+  const isSeries=allSeries.some(s=>s.slug===m.slug);
+  return !isSeries&&(
+   (m.title||"").toLowerCase().includes(q)||
+   (m.description||"").toLowerCase().includes(q)
+  );
+ });
 
-if(!filtered.length){
-container.innerHTML='<div class="status">فلمی پیدا نشد.</div>';
-return;
-}
-filtered.forEach(m=>container.appendChild(makeCard(m,"movie")));
+ document.getElementById("movieCount").textContent=
+  filtered.length+" فلم";
+
+ if(!filtered.length){
+  container.innerHTML='<div class="status">فلمی پیدا نشد.</div>';
+  return;
+ }
+ filtered.forEach(m=>container.appendChild(makeCard(m,"movie")));
 }
 
 function renderSeries(){
-const container=document.getElementById("seriesList");
-const q=document.getElementById("search").value.trim().toLowerCase();
-container.replaceChildren();
+ const container=document.getElementById("seriesList");
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ container.replaceChildren();
 
-const filtered=allSeries.filter(s=>
-(s.title||"").toLowerCase().includes(q)||
-(s.description||"").toLowerCase().includes(q)
-);
+ const filtered=allSeries.filter(s=>
+  (s.title||"").toLowerCase().includes(q)||
+  (s.description||"").toLowerCase().includes(q)
+ );
 
-if(!filtered.length){
-container.innerHTML='<div class="status">سریالی پیدا نشد.</div>';
-return;
-}
-filtered.forEach(s=>container.appendChild(makeCard(s,"series")));
+ document.getElementById("seriesCount").textContent=
+  filtered.length+" سریال";
+
+ if(!filtered.length){
+  container.innerHTML='<div class="status">سریالی پیدا نشد.</div>';
+  return;
+ }
+ filtered.forEach(s=>container.appendChild(makeCard(s,"series")));
 }
 
 async function loadMovies(){
-try{
-const response=await fetch("/api/movies");
-const data=await response.json();
-if(!response.ok||!data.success)throw new Error();
-allMovies=data.movies||[];
-renderMovies();
-}catch(e){
-document.getElementById("movieList").innerHTML=
-'<div class="status">دریافت فلم‌ها ناموفق بود.</div>';
-}
+ try{
+  const response=await fetch("/api/movies");
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error();
+  allMovies=data.movies||[];
+  renderMovies();
+ }catch(e){
+  document.getElementById("movieList").innerHTML=
+   '<div class="status">دریافت فلم‌ها ناموفق بود.</div>';
+ }
 }
 
 async function loadSeries(){
-try{
-const response=await fetch("/api/series");
-const data=await response.json();
-if(!response.ok||!data.success)throw new Error();
-allSeries=data.series||[];
-renderMovies();
-renderSeries();
-}catch(e){
-document.getElementById("seriesList").innerHTML=
-'<div class="status">دریافت سریال‌ها ناموفق بود.</div>';
-}
+ try{
+  const response=await fetch("/api/series");
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error();
+  allSeries=data.series||[];
+  renderMovies();
+  renderSeries();
+ }catch(e){
+  document.getElementById("seriesList").innerHTML=
+   '<div class="status">دریافت سریال‌ها ناموفق بود.</div>';
+ }
 }
 
 function videoPlayer(video){
-if(!video)return '<p class="note">لینک ویدیو ثبت نشده است.</p>';
+ const url=safeUrl(video);
+ if(!url){
+  return '<p class="note">لینک ویدیو ثبت نشده یا معتبر نیست.</p>';
+ }
 
-const admLink="intent://"+video.replace(/^https?:\/\//,"")+
-"#Intent;scheme=https;action=android.intent.action.VIEW;type=video/mp4;end";
+ const admLink="intent://"+url.replace(/^https?:\/\//,"")+
+  "#Intent;scheme=https;action=android.intent.action.VIEW;"+
+  "type=video/mp4;end";
 
-return `
-<video class="video" controls playsinline preload="metadata">
-<source src="${safe(video)}" type="video/mp4">
-مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.
-</video>
-<div>
-<a class="action" href="${safe(video)}" target="_blank" rel="noopener">⬇ دانلود با مرورگر</a>
-<a class="action adm" href="${safe(admLink)}">🚀 دانلود با ADM</a>
-</div>`;
+ return `
+ <video class="video" controls playsinline preload="metadata">
+  <source src="${url}" type="video/mp4">
+  مرورگر شما از پخش این ویدیو پشتیبانی نمی‌کند.
+ </video>
+ <div>
+  <a class="action" href="${url}" target="_blank"
+   rel="noopener">⬇ دانلود با مرورگر</a>
+  <a class="action adm" href="${safe(admLink)}">🚀 دانلود با ADM</a>
+ </div>`;
 }
 
 async function showDetails(item,type){
-const modal=document.getElementById("detailModal");
-const content=document.getElementById("detailContent");
-const title=item.title||"بدون عنوان";
-const poster=item.poster_url||"";
+ const modal=document.getElementById("detailModal");
+ const content=document.getElementById("detailContent");
+ const title=item.title||"بدون عنوان";
+ const poster=safeUrl(item.poster_url);
 
-let html=`
-<h2>${safe(title)}</h2>
-${poster?`<img class="detail-poster" src="${safe(poster)}" alt="${safe(title)}">`:""}
-<div class="info">
-<p><b>نوع:</b> ${type==="movie"?"فلم":"سریال"}</p>
-<p><b>سال انتشار:</b> ${safe(item.release_year||"ثبت نشده")}</p>
-<p><b>کشور سازنده:</b> ${safe(item.country||"ثبت نشده")}</p>
-<p><b>زبان:</b> ${safe(item.language||"ثبت نشده")}</p>
-<p><b>توضیحات:</b><br>${safe(item.description||"توضیحاتی ثبت نشده است.")}</p>
-</div>
-<div style="clear:both"></div>
-`;
+ let html=`
+  <h2 class="detail-title">${safe(title)}</h2>
+  ${poster?`<img class="detail-poster" src="${poster}" alt="${safe(title)}">`:""}
+  <div class="info">
+   <p><b>نوع:</b> ${type==="movie"?"فلم":"سریال"}</p>
+   <p><b>سال انتشار:</b> ${safe(item.release_year||"ثبت نشده")}</p>
+   <p><b>کشور سازنده:</b> ${safe(item.country||"ثبت نشده")}</p>
+   <p><b>زبان:</b> ${safe(item.language||"ثبت نشده")}</p>
+   <p><b>توضیحات:</b><br>${safe(item.description||"توضیحاتی ثبت نشده است.")}</p>
+  </div>
+  <div class="clear"></div>
+ `;
 
-if(type==="movie"){
-html+=videoPlayer(item.video_url||"");
-}else{
-html+=`
-<div id="seriesEpisodes">
-<p class="status">در حال دریافت فصل‌ها و قسمت‌ها...</p>
-</div>`;
-}
+ if(type==="movie"){
+  html+=videoPlayer(item.video_url||"");
+ }else{
+  html+=`
+   <div id="seriesEpisodes">
+    <p class="status">در حال دریافت فصل‌ها و قسمت‌ها...</p>
+   </div>`;
+ }
 
-html+=`
-<div class="comments">
-<h3>💬 نظرات کاربران</h3>
-<div id="commentsList" class="status">در حال دریافت نظرات...</div>
-<p class="note">ثبت نظر کاربران به فعال‌سازی سیستم حساب کاربری و ورود امن نیاز دارد.</p>
-</div>`;
+ html+=`
+  <div class="comments">
+   <h3>💬 نظرات کاربران</h3>
+   <div id="commentsList" class="status">در حال دریافت نظرات...</div>
+   <p class="note">
+    ثبت نظر کاربران به فعال‌سازی سیستم حساب کاربری و ورود امن نیاز دارد.
+   </p>
+  </div>`;
 
-content.innerHTML=html;
-modal.style.display="block";
+ content.innerHTML=html;
+ modal.style.display="block";
+ document.body.style.overflow="hidden";
 
-if(type==="series"){
-loadSeriesEpisodes(item.id);
-}else if(item.id){
-loadComments(item.id);
-}
+ if(type==="series"){
+  loadSeriesEpisodes(item.id);
+ }else if(item.id){
+  loadComments(item.id);
+ }
 }
 
 async function loadSeriesEpisodes(seriesId){
-const box=document.getElementById("seriesEpisodes");
-if(!box)return;
+ const box=document.getElementById("seriesEpisodes");
+ if(!box)return;
 
-try{
-const response=await fetch("/api/seasons?series_id="+encodeURIComponent(seriesId));
-const data=await response.json();
-if(!response.ok||!data.success)throw new Error();
+ episodesById.clear();
 
-const seasons=data.seasons||[];
-if(!seasons.length){
-box.innerHTML='<p class="note">هنوز فصلی برای این سریال ثبت نشده است.</p>';
-return;
+ try{
+  const response=await fetch(
+   "/api/seasons?series_id="+encodeURIComponent(seriesId)
+  );
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error();
+
+  const seasons=data.seasons||[];
+  if(!seasons.length){
+   box.innerHTML='<p class="note">هنوز فصلی برای این سریال ثبت نشده است.</p>';
+   return;
+  }
+
+  let html='<h3 class="episodes-title">📺 فصل‌ها و قسمت‌ها</h3>';
+  let firstEpisode=null;
+
+  for(const season of seasons){
+   const epResponse=await fetch(
+    "/api/episodes?season_id="+encodeURIComponent(season.id)
+   );
+   const epData=await epResponse.json();
+   if(!epResponse.ok||!epData.success)throw new Error();
+
+   const episodes=epData.episodes||[];
+
+   html+=`<div class="season-box">
+    <div class="season-title">
+     ${safe(season.title||("فصل "+season.season_number))}
+    </div><div>`;
+
+   episodes.forEach(ep=>{
+    episodesById.set(String(ep.id),ep);
+    if(!firstEpisode)firstEpisode=ep;
+
+    html+=`<button class="episode-btn"
+     data-episode="${safe(ep.id)}">
+     قسمت ${safe(ep.episode_number)} - ${safe(ep.title)}
+    </button>`;
+   });
+
+   html+="</div></div>";
+  }
+
+  html+='<div id="episodePlayer"></div>';
+  box.innerHTML=html;
+
+  if(!firstEpisode){
+   box.innerHTML+='<p class="note">هنوز قسمتی برای این سریال ثبت نشده است.</p>';
+   return;
+  }
+
+  const buttons=box.querySelectorAll(".episode-btn");
+  buttons.forEach(button=>{
+   button.addEventListener("click",()=>{
+    const episode=episodesById.get(button.dataset.episode);
+    if(episode)selectEpisode(episode,box,buttons);
+   });
+  });
+
+  selectEpisode(firstEpisode,box,buttons);
+
+ }catch(e){
+  box.innerHTML=
+   '<p class="note">دریافت فصل‌ها و قسمت‌ها ناموفق بود. لطفاً دوباره تلاش کنید.</p>';
+ }
 }
-
-let html="<h3>📺 فصل‌ها و قسمت‌ها</h3>";
-let firstEpisode=null;
-
-for(const season of seasons){
-const epResponse=await fetch("/api/episodes?season_id="+encodeURIComponent(season.id));
-const epData=await epResponse.json();
-
-if(!epResponse.ok||!epData.success)throw new Error();
-
-const episodes=epData.episodes||[];
-
-html+=`<div class="season-box">
-<div class="season-title">${safe(season.title||("فصل "+season.season_number))}</div>
-<div>`;
-
-episodes.forEach(ep=>{
-if(!firstEpisode)firstEpisode=ep;
-html+=`<button class="episode-btn" data-episode="${safe(ep.id)}">
-قسمت ${safe(ep.episode_number)} - ${safe(ep.title)}
-</button>`;
-});
-
-html+="</div></div>";
-}
-
-html+='<div id="episodePlayer"></div>';
-box.innerHTML=html;
-
-if(!firstEpisode){
-box.innerHTML+='<p class="note">هنوز قسمتی برای این سریال ثبت نشده است.</p>';
-return;
-}
-
-const buttons=box.querySelectorAll(".episode-btn");
-
-buttons.forEach(button=>{
-button.addEventListener("click",()=>{
-const episode=episodesById.get(button.dataset.episode);
-if(episode)selectEpisode(episode,box,buttons);
-});
-});
-
-episodesById.clear();
-for(const season of seasons){
-const epResponse=await fetch("/api/episodes?season_id="+encodeURIComponent(season.id));
-const epData=await epResponse.json();
-(epData.episodes||[]).forEach(ep=>episodesById.set(String(ep.id),ep));
-}
-
-selectEpisode(firstEpisode,box,buttons);
-
-}catch(e){
-box.innerHTML='<p class="note">دریافت فصل‌ها و قسمت‌ها ناموفق بود. لطفاً دوباره تلاش کنید.</p>';
-}
-}
-
-const episodesById=new Map();
 
 function selectEpisode(episode,box,buttons){
-buttons.forEach(button=>{
-button.classList.toggle("active",button.dataset.episode===String(episode.id));
-});
+ buttons.forEach(button=>{
+  button.classList.toggle(
+   "active",button.dataset.episode===String(episode.id)
+  );
+ });
 
-const player=box.querySelector("#episodePlayer");
-if(!player)return;
+ const player=box.querySelector("#episodePlayer");
+ if(!player)return;
 
-player.innerHTML=`
-<h3>▶ ${safe(episode.title||("قسمت "+episode.episode_number))}</h3>
-${videoPlayer(episode.video_url||"")}
-`;
+ player.innerHTML=`
+  <h3>▶ ${safe(episode.title||("قسمت "+episode.episode_number))}</h3>
+  ${videoPlayer(episode.video_url||"")}
+ `;
 }
 
 async function loadComments(movieId){
-const box=document.getElementById("commentsList");
-try{
-const response=await fetch("/api/comments?movie_id="+encodeURIComponent(movieId));
-const data=await response.json();
-if(!data.success)throw new Error();
+ const box=document.getElementById("commentsList");
+ if(!box)return;
 
-box.replaceChildren();
-if(!data.comments||!data.comments.length){
-box.textContent="هنوز نظری ثبت نشده است.";
-return;
-}
+ try{
+  const response=await fetch(
+   "/api/comments?movie_id="+encodeURIComponent(movieId)
+  );
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error();
 
-data.comments.forEach(comment=>{
-const div=document.createElement("div");
-div.className="comment";
-const name=document.createElement("strong");
-name.textContent=comment.username||"کاربر";
-const text=document.createElement("p");
-text.textContent=comment.content||"";
-const date=document.createElement("small");
-date.textContent=comment.created_at||"";
-div.append(name,text,date);
-box.appendChild(div);
-});
-}catch(e){
-box.textContent="دریافت نظرات فعلاً ممکن نیست.";
-}
+  box.replaceChildren();
+
+  if(!data.comments||!data.comments.length){
+   box.textContent="هنوز نظری ثبت نشده است.";
+   return;
+  }
+
+  data.comments.forEach(comment=>{
+   const div=document.createElement("div");
+   div.className="comment";
+
+   const name=document.createElement("strong");
+   name.textContent=comment.username||"کاربر";
+
+   const text=document.createElement("p");
+   text.textContent=comment.content||"";
+
+   const date=document.createElement("small");
+   date.textContent=comment.created_at||"";
+
+   div.append(name,text,date);
+   box.appendChild(div);
+  });
+
+ }catch(e){
+  box.textContent="دریافت نظرات فعلاً ممکن نیست.";
+ }
 }
 
 function closeDetails(){
-document.getElementById("detailModal").style.display="none";
-document.getElementById("detailContent").innerHTML="";
+ document.getElementById("detailModal").style.display="none";
+ document.getElementById("detailContent").innerHTML="";
+ document.body.style.overflow="";
 }
 
 document.getElementById("search").addEventListener("input",()=>{
-renderMovies();
-renderSeries();
+ renderMovies();
+ renderSeries();
 });
 
 document.getElementById("detailModal").addEventListener("click",e=>{
-if(e.target.id==="detailModal")closeDetails();
+ if(e.target.id==="detailModal")closeDetails();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeDetails();
 });
 
 loadMovies();
