@@ -22,9 +22,19 @@ function encodeBase64url(bytes) {
 
 export async function onRequestPost({ request, env }) {
   try {
+    if (!env.SESSION_SECRET) {
+      return Response.json(
+        { success: false, error: "تنظیمات امنیتی ناقص است" },
+        { status: 500 }
+      );
+    }
+
     const challenge = getCookie(request, "passkey_challenge");
     if (!challenge) {
-      return Response.json({ success: false, error: "درخواست منقضی شده است" }, { status: 400 });
+      return Response.json(
+        { success: false, error: "درخواست منقضی شده است" },
+        { status: 400 }
+      );
     }
 
     const data = await request.json();
@@ -32,7 +42,10 @@ export async function onRequestPost({ request, env }) {
     const host = new URL(request.url).hostname;
 
     if (!response?.id) {
-      return Response.json({ success: false, error: "اطلاعات ورود نامعتبر است" }, { status: 400 });
+      return Response.json(
+        { success: false, error: "اطلاعات ورود نامعتبر است" },
+        { status: 400 }
+      );
     }
 
     const row = await env.DB.prepare(
@@ -40,7 +53,10 @@ export async function onRequestPost({ request, env }) {
     ).bind(response.id).first();
 
     if (!row) {
-      return Response.json({ success: false, error: "اثر انگشت ثبت‌شده پیدا نشد" }, { status: 404 });
+      return Response.json(
+        { success: false, error: "اثر انگشت ثبت‌شده پیدا نشد" },
+        { status: 404 }
+      );
     }
 
     const verification = await verifyAuthenticationResponse({
@@ -57,7 +73,10 @@ export async function onRequestPost({ request, env }) {
     });
 
     if (!verification.verified) {
-      return Response.json({ success: false, error: "تأیید اثر انگشت ناموفق بود" }, { status: 401 });
+      return Response.json(
+        { success: false, error: "تأیید ورود ناموفق بود" },
+        { status: 401 }
+      );
     }
 
     await env.DB.prepare(
@@ -71,7 +90,9 @@ export async function onRequestPost({ request, env }) {
     const expires = Math.floor(Date.now() / 1000) + maxAge;
 
     const payload = encodeBase64url(
-      new TextEncoder().encode(JSON.stringify({ role: "admin", exp: expires }))
+      new TextEncoder().encode(
+        JSON.stringify({ role: "admin", exp: expires })
+      )
     );
 
     const key = await crypto.subtle.importKey(
@@ -88,20 +109,27 @@ export async function onRequestPost({ request, env }) {
       new TextEncoder().encode(payload)
     );
 
-    const token = payload + "." + encodeBase64url(new Uint8Array(signature));
+    const token = payload + "." +
+      encodeBase64url(new Uint8Array(signature));
+
+    const headers = new Headers();
+    headers.append(
+      "Set-Cookie",
+      `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}`
+    );
+    headers.append(
+      "Set-Cookie",
+      "passkey_challenge=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"
+    );
 
     return Response.json(
       { success: true, message: "ورود موفقانه بود" },
-      {
-        headers: {
-          "Set-Cookie": `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${maxAge}; passkey_challenge=;`
-        }
-      }
+      { headers }
     );
 
   } catch (error) {
     return Response.json(
-      { success: false, error: "خطا در تأیید ورود با اثر انگشت" },
+      { success: false, error: "خطا در تأیید ورود" },
       { status: 400 }
     );
   }
